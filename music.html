@@ -1,0 +1,566 @@
+<html>
+<head>
+  <style>
+
+    body { background-color: black; color: white; }
+
+    #discovery { margin-right: 380px; }
+
+    .albums { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .album { width: 290px; }
+
+    .album button {
+      background-size: cover;
+      background-position: center;
+      width: 290px;
+      height: 290px;
+      border: none;
+      cursor: pointer;
+      background-color: transparent;
+      display: block;
+    }
+
+    .title { margin: 8px 0 0; font-weight: bold; }
+
+    .artist { margin: 2px 0 0; color: #aaa; font-size: 0.9em; }
+
+    .tag {
+      display: inline-block;
+      margin: 4px 0 0;
+      padding: 1px 8px;
+      border: 1px solid #555;
+      border-radius: 10px;
+      color: #aaa;
+      font-size: 0.75em;
+    }
+
+    /* player panel */
+    #playerView {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 320px;
+      padding: 20px;
+      background: black;
+      border-left: 1px solid #333;
+      overflow-y: auto;
+    }
+
+    #songName { margin: 0; font-size: 1.5em; }
+
+    #songArtist { margin: 2px 0 0; color: #aaa; font-size: 0.95em; min-height: 1.2em; }
+
+    #songTag { margin: 4px 0 12px; min-height: 1.6em; }
+
+    #songPic {
+      width: 320px;
+      height: 320px;
+      background-color: #222;
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* buttons */
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      margin: 20px 0;
+      position: relative;
+    }
+
+    /* play/pause button */
+    #playBtn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 2px solid white;
+      background: none;
+      color: white;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #playBtn:hover { background: white; color: black; }
+
+    /* skip back and skip next buttons */
+    #prevBtn, #nextBtn {
+      background: none;
+      border: none;
+      color: #aaa;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+    }
+    #prevBtn:hover, #nextBtn:hover { color: white; }
+
+    /* shuffle and repeat */
+    #repeatBtn, #shuffleBtn {
+      background: none;
+      border: none;
+      color: #666;
+      cursor: pointer;
+      position: absolute;
+      padding: 0;
+      display: flex;
+    }
+    #repeatBtn { right: 20px; }
+    #shuffleBtn { left: 20px; }
+
+    /* green when shuffle or repeat is on */
+    #repeatBtn.on, #shuffleBtn.on { color: #1db954; }
+
+    /* speaker icon, slider and percentage */
+    .bar { display: flex; align-items: center; gap: 10px; }
+
+    /* speaker and mute icon button */
+    #muteBtn {
+      background: none;
+      border: none;
+      color: white;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+    }
+    #muteBtn:hover { color: #aaa; }
+
+    /* volume slider */
+    #volume { flex: 1; cursor: pointer; }
+
+    /* volume percentage */
+    #volLabel { color: #aaa; font-size: 0.85em; width: 42px; text-align: right; }
+
+    /* song progress bar */
+    #progress { width: 100%; cursor: pointer; margin: 16px 0 0; }
+
+    /* time */
+    #time {
+      color: #aaa;
+      font-size: 0.85em;
+      text-align: right;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- discovery page -->
+  <div id="discovery">
+
+    <h1>music app prototype</h1>
+    <p>discovery</p>
+
+    <div class="albums">
+
+      <!-- song 1 -->
+      <div class="album">
+        <audio id="SigmasKitchenCrew" crossorigin="anonymous" src="https://cheese9ll.github.io/sound/Sigma'sKitchenCrew.mp3" preload="auto"></audio>
+        <button
+          onclick="playSong('SigmasKitchenCrew')"
+          style="background-image: url('https://cheese9ll.github.io/sound/kitchen.jpg');">
+        </button>
+        <p class="title">Sigma's Kitchen Crew</p>
+        <p class="artist">Gerg</p>
+        <p class="tag">(ai generated)</p>
+      </div>
+
+      <!-- song 2 -->
+      <div class="album">
+        <audio id="JACKPOT" crossorigin="anonymous" src="https://cheese9ll.github.io/sound/JACKPOT.mp3" preload="auto"></audio>
+        <button
+          onclick="playSong('JACKPOT')"
+          style="background-image: url('https://cheese9ll.github.io/sound/JACKPOTpic.jpg');">
+        </button>
+        <p class="title">JACKPOT</p>
+        <p class="artist">GameBoyJones</p>
+        <p class="tag">(not ai generated)</p>
+      </div>
+
+      <!-- song 3 -->
+      <div class="album">
+        <audio id="PirateToken" crossorigin="anonymous" src="https://cheese9ll.github.io/sound/PirateToken.mp3" preload="auto"></audio>
+        <button
+          onclick="playSong('PirateToken')"
+          style="background-image: url('https://cheese9ll.github.io/sound/piratetokenpic.jpg');">
+        </button>
+        <p class="title">Pirate Token</p>
+        <p class="artist">Amr Diab</p>
+        <p class="tag">(not ai generated)</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- player panel -->
+  <div id="playerView">
+    <h2 id="songName">Nothing playing</h2>
+    <p id="songArtist"></p>
+    <p id="songTag"></p>
+
+    <div id="songPic"></div>
+
+    <!-- buttons -->
+    <div class="controls">
+      <button id="shuffleBtn" onclick="toggleShuffle()" title="Shuffle"></button>
+      <button id="prevBtn" onclick="prevSong()" title="Previous"></button>
+      <button id="playBtn" onclick="togglePause()"></button>
+      <button id="nextBtn" onclick="nextSong()" title="Next"></button>
+      <button id="repeatBtn" onclick="toggleRepeat()" title="Repeat"></button>
+    </div>
+
+    <!-- volume -->
+    <div class="bar">
+      <button id="muteBtn" onclick="toggleMute()"></button>
+      <input type="range" id="volume" min="0" max="200" step="1" value="100">
+      <span id="volLabel">100%</span>
+    </div>
+
+    <!-- song progress bar -->
+    <input type="range" id="progress" min="0" max="100" step="0.1" value="0">
+    <div id="time">0:00 / 0:00</div>
+  </div>
+
+  <script>
+    /* variables */
+
+    var current = null;
+    var shuffleOn = false;
+
+    var songName = document.getElementById('songName');
+    var songArtist = document.getElementById('songArtist');
+    var songTag = document.getElementById('songTag');
+    var songPic = document.getElementById('songPic');
+    var playBtn = document.getElementById('playBtn');
+    var prevBtn = document.getElementById('prevBtn');
+    var nextBtn = document.getElementById('nextBtn');
+    var repeatBtn = document.getElementById('repeatBtn');
+    var shuffleBtn = document.getElementById('shuffleBtn');
+    var muteBtn = document.getElementById('muteBtn');
+    var volume = document.getElementById('volume');
+    var volLabel = document.getElementById('volLabel');
+    var progress = document.getElementById('progress');
+    var timeLabel = document.getElementById('time');
+
+    /* saving */
+
+    // save and load settings in the browser
+    function save(key, value) {
+      try { localStorage.setItem('musicApp_' + key, value); } catch (e) {}
+    }
+    function load(key) {
+      try { return localStorage.getItem('musicApp_' + key); } catch (e) { return null; }
+    }
+
+    /* icons */
+
+    var ICONS = {
+      play:    '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+      pause:   '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
+      repeat:  '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>',
+      volume:  '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>',
+      mute:    '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>',
+      shuffle: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>',
+      prev:    '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>',
+      next:    '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>'
+    };
+
+    // switches between play and pause icons
+    function setPlayIcon(isPlaying) {
+      playBtn.innerHTML = isPlaying ? ICONS.pause : ICONS.play;
+    }
+
+    // starting icons
+    setPlayIcon(false);
+    repeatBtn.innerHTML = ICONS.repeat;
+    shuffleBtn.innerHTML = ICONS.shuffle;
+    prevBtn.innerHTML = ICONS.prev;
+    nextBtn.innerHTML = ICONS.next;
+    muteBtn.innerHTML = ICONS.volume;
+
+    /* volume */
+
+    var audioCtx = null;
+    var gainNode = null;
+    var lastVolume = 100;
+
+    // connects every song to the volume control
+    function setupAudio() {
+      if (audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      gainNode = audioCtx.createGain();
+      gainNode.connect(audioCtx.destination);
+
+      document.querySelectorAll('audio').forEach(function (a) {
+        audioCtx.createMediaElementSource(a).connect(gainNode);
+      });
+      applyVolume();
+    }
+
+    // applies the slider value to the volume, label and icon, and saves it
+    function applyVolume() {
+      var v = Number(volume.value);
+      if (gainNode) gainNode.gain.value = v / 100;
+      volLabel.textContent = v + '%';
+      muteBtn.innerHTML = v === 0 ? ICONS.mute : ICONS.volume;
+      save('volume', v);
+    }
+
+    // runs when the volume slider is moved
+    volume.addEventListener('input', function () {
+      if (Number(volume.value) > 0) lastVolume = Number(volume.value);
+      applyVolume();
+    });
+
+    // speaker icon: mutes or restores the old volume
+    function toggleMute() {
+      if (Number(volume.value) === 0) {
+        volume.value = lastVolume || 100;
+      } else {
+        lastVolume = Number(volume.value);
+        volume.value = 0;
+      }
+      applyVolume();
+    }
+
+    /* playback */
+
+    // turns seconds into m:ss
+    function formatTime(s) {
+      if (!isFinite(s)) return '0:00';
+      var m = Math.floor(s / 60);
+      var sec = Math.floor(s % 60);
+      return m + ':' + (sec < 10 ? '0' : '') + sec;
+    }
+
+    // shows a song in the player panel without playing it
+    function showSong(id) {
+      current = document.getElementById(id);
+
+      // fill in the player panel
+      var album = current.parentElement;
+      songName.textContent = album.querySelector('.title').textContent;
+      songArtist.textContent = album.querySelector('.artist').textContent;
+
+      // tag badge
+      var tagText = album.querySelector('.tag').textContent;
+      songTag.innerHTML = '';
+      var badge = document.createElement('span');
+      badge.className = 'tag';
+      badge.textContent = tagText;
+      songTag.appendChild(badge);
+
+      // cover picture
+      songPic.style.backgroundImage = album.querySelector('button').style.backgroundImage;
+
+      // repeat state, and remember this song
+      repeatBtn.classList.toggle('on', current.loop);
+      save('lastSong', id);
+    }
+
+    // plays a song and stops the others
+    function playSong(id) {
+      setupAudio();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      // stop every song first
+      document.querySelectorAll('audio').forEach(function (a) {
+        a.pause();
+        a.currentTime = 0;
+      });
+
+      // show and play the chosen song
+      showSong(id);
+      current.play();
+      setPlayIcon(true);
+    }
+
+    // play / pause button
+    function togglePause() {
+      if (!current) return;
+
+      // a restored song hasn't started the volume control yet
+      setupAudio();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      if (current.paused) {
+        current.play();
+        setPlayIcon(true);
+      } else {
+        current.pause();
+        setPlayIcon(false);
+      }
+    }
+
+    // repeat button
+    function toggleRepeat() {
+      if (!current) return;
+      current.loop = !current.loop;
+      repeatBtn.classList.toggle('on', current.loop);
+    }
+
+    // shuffle button
+    function toggleShuffle() {
+      shuffleOn = !shuffleOn;
+      shuffleBtn.classList.toggle('on', shuffleOn);
+    }
+
+    /* skipping */
+
+    // all songs in page order
+    function getSongs() {
+      return Array.from(document.querySelectorAll('audio'));
+    }
+
+    // finds the next song (random if shuffle is on, wraps to the first)
+    function getNextSong(from) {
+      var all = getSongs();
+
+      if (shuffleOn && all.length > 1) {
+        var pick;
+        do {
+          pick = all[Math.floor(Math.random() * all.length)];
+        } while (pick === from);
+        return pick;
+      }
+
+      return all[(all.indexOf(from) + 1) % all.length];
+    }
+
+    // skip forward button
+    function nextSong() {
+      if (!current) return;
+      playSong(getNextSong(current).id);
+    }
+
+    // skip back button: restarts if over 3 seconds in, otherwise previous song
+    function prevSong() {
+      if (!current) return;
+
+      if (current.currentTime > 3) {
+        current.currentTime = 0;
+        return;
+      }
+
+      var all = getSongs();
+      var prev = all[(all.indexOf(current) - 1 + all.length) % all.length];
+      playSong(prev.id);
+    }
+
+    /* audio events */
+
+    document.querySelectorAll('audio').forEach(function (a) {
+
+      // updates the progress bar and time, and saves the position
+      a.addEventListener('timeupdate', function () {
+        if (a !== current) return;
+        if (a.duration) {
+          progress.value = (a.currentTime / a.duration) * 100;
+        }
+        timeLabel.textContent = formatTime(a.currentTime) + ' / ' + formatTime(a.duration);
+        save('lastTime', a.currentTime);
+      });
+
+      // plays the next song when one ends
+      a.addEventListener('ended', function () {
+        if (a !== current) return;
+        playSong(getNextSong(a).id);
+      });
+    });
+
+    // dragging the progress bar jumps in the song
+    progress.addEventListener('input', function () {
+      if (current && current.duration) {
+        current.currentTime = (progress.value / 100) * current.duration;
+      }
+    });
+
+    /* keyboard shortcuts */
+
+    document.addEventListener('keydown', function (e) {
+
+      // ignore keys while typing in a text box
+      var tag = e.target.tagName;
+      if (tag === 'INPUT' && e.target.type !== 'range') return;
+      if (tag === 'TEXTAREA') return;
+
+      // space bar: play / pause
+      if (e.key === ' ') {
+        e.preventDefault();
+        togglePause();
+        return;
+      }
+
+      // up / down arrows: volume +5% / -5%
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault();
+
+        var change = e.key === 'ArrowUp' ? 5 : -5;
+        var newVol = Math.max(0, Math.min(200, Number(volume.value) + change));
+
+        volume.value = newVol;
+        if (newVol > 0) lastVolume = newVol;
+        applyVolume();
+      }
+
+      // left / right arrows: skip 5 seconds
+      // shift + left / right: previous / next song
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (!current) return;
+
+        if (e.shiftKey) {
+          if (e.key === 'ArrowRight') {
+            nextSong();
+          } else {
+            prevSong();
+          }
+          return;
+        }
+
+        if (!current.duration) return;
+
+        var jump = e.key === 'ArrowRight' ? 5 : -5;
+        current.currentTime = Math.max(0, Math.min(current.duration, current.currentTime + jump));
+      }
+    });
+
+    /* restore last session */
+
+    // saved volume
+    var savedVolume = load('volume');
+    if (savedVolume !== null) {
+      volume.value = savedVolume;
+      if (Number(savedVolume) > 0) lastVolume = Number(savedVolume);
+      applyVolume();
+    }
+
+    // saved song and position (shown, not played)
+    var savedSong = load('lastSong');
+    if (savedSong && document.getElementById(savedSong)) {
+      showSong(savedSong);
+
+      var savedTime = Number(load('lastTime')) || 0;
+      var restored = current;
+
+      // jumps to the saved spot once the song length is known
+      var jumpToSaved = function () {
+        restored.currentTime = savedTime;
+        progress.value = (savedTime / restored.duration) * 100;
+        timeLabel.textContent = formatTime(savedTime) + ' / ' + formatTime(restored.duration);
+      };
+
+      if (restored.readyState >= 1) {
+        jumpToSaved();
+      } else {
+        restored.addEventListener('loadedmetadata', jumpToSaved, { once: true });
+      }
+    }
+  </script>
+
+</body>
+</html>
