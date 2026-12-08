@@ -330,6 +330,7 @@
     var current = null;
     var shuffleOn = false;
     var repeatOn = false;
+    var shufflePlayed = [];   // songs already played in this shuffle round
 
     var songName = document.getElementById('songName');
     var songArtist = document.getElementById('songArtist');
@@ -449,6 +450,11 @@
     function showSong(id) {
       current = document.getElementById(id);
 
+    // remember it as played in this shuffle round
+    if (shuffleOn && shufflePlayed.indexOf(id) === -1) {
+    shufflePlayed.push(id);
+    }
+
       // fill in the player panel
       var album = current.parentElement;
       songName.textContent = album.querySelector('.title').textContent;
@@ -518,11 +524,14 @@
     }
 
     // turns shuffle on or off, and saves it
-    function setShuffle(on) {
-      shuffleOn = on;
-      shuffleBtn.classList.toggle('on', on);
-      save('shuffle', on ? '1' : '0');
-    }
+  function setShuffle(on) {
+   shuffleOn = on;
+   shuffleBtn.classList.toggle('on', on);
+   save('shuffle', on ? '1' : '0');
+
+  // start a fresh round (the current song counts as already played)
+  shufflePlayed = (on && current) ? [current.id] : [];
+  }
 
     // shuffle button
     function toggleShuffle() {
@@ -536,20 +545,27 @@
       return Array.from(document.querySelectorAll('audio'));
     }
 
-    // finds the next song (random if shuffle is on, wraps to the first)
-    function getNextSong(from) {
-      var all = getSongs();
+    // finds the next song (shuffle: random song not yet played this round)
+   function getNextSong(from) {
+    var all = getSongs();
 
-      if (shuffleOn && all.length > 1) {
-        var pick;
-        do {
-          pick = all[Math.floor(Math.random() * all.length)];
-        } while (pick === from);
-        return pick;
-      }
+   if (shuffleOn && all.length > 1) {
+    // songs that haven't played yet this round
+    var fresh = all.filter(function (a) {
+      return a !== from && shufflePlayed.indexOf(a.id) === -1;
+    });
 
-      return all[(all.indexOf(from) + 1) % all.length];
+    // everything has played: start a new round, but not with the same song
+    if (fresh.length === 0) {
+      shufflePlayed = [from.id];
+      fresh = all.filter(function (a) { return a !== from; });
     }
+
+    return fresh[Math.floor(Math.random() * fresh.length)];
+  }
+
+  return all[(all.indexOf(from) + 1) % all.length];
+}
 
     // skip forward button
     function nextSong() {
