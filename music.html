@@ -6,9 +6,37 @@
 
     #discovery { margin-right: 380px; }
 
-    .albums { display: flex; flex-wrap: wrap; gap: 10px; }
+    /* one row of albums that scrolls sideways */
+    .albums {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+    }
 
-    .album { width: 290px; }
+    .album { width: 290px; flex-shrink: 0; }
+
+    /* scrollbar for the album row */
+    .albums {
+      scrollbar-width: thin;                 /* Firefox */
+      scrollbar-color: #444 #111;            /* Firefox: thumb, track */
+    }
+
+    /* Chrome, Edge, Safari */
+    .albums::-webkit-scrollbar { height: 8px; }
+
+    .albums::-webkit-scrollbar-track {
+      background: #111;
+      border-radius: 4px;
+    }
+
+    .albums::-webkit-scrollbar-thumb {
+      background: #444;
+      border-radius: 4px;
+    }
+
+    .albums::-webkit-scrollbar-thumb:hover { background: #666; }
 
     .album button {
       background-size: cover;
@@ -113,7 +141,7 @@
     #shuffleBtn { left: 20px; }
 
     /* green when shuffle or repeat is on */
-    #repeatBtn.on, #shuffleBtn.on { color: #1db954; }
+    #repeatBtn.on, #shuffleBtn.on { color: #1d47b9; }
 
     /* speaker icon, slider and percentage */
     .bar { display: flex; align-items: center; gap: 10px; }
@@ -163,7 +191,7 @@
     .voteBtn:hover { color: white; }
 
     /* highlighted when you have voted */
-    #likeBtn.on { color: #1db954; border-color: #1db954; }
+    #likeBtn.on { color: #1d47b9; border-color: #1d47b9; }
     #dislikeBtn.on { color: #e0245e; border-color: #e0245e; }
   </style>
 </head>
@@ -177,7 +205,43 @@
 
     <div class="albums">
 
-      <!-- song 1 -->
+       <!-- song 1 -->
+      <div class="album">
+        <audio id="90210" crossorigin="anonymous" src="https://cheese9ll.github.io/sound/90210.mp3" preload="auto"></audio>
+        <button
+          onclick="playSong('90210')"
+          style="background-image: url('https://cheese9ll.github.io/sound/90210.jpg');">
+        </button>
+        <p class="title">90210</p>
+        <p class="artist">Travis Scott</p>
+        <p class="tag">(not ai generated)</p>
+      </div>
+      
+      <!-- song 2 -->
+      <div class="album">
+        <audio id="BlackHoleSun" crossorigin="anonymous" src="https://cheese9ll.github.io/sound/BlackHoleSun.mp3" preload="auto"></audio>
+        <button
+          onclick="playSong('BlackHoleSun')"
+          style="background-image: url('https://cheese9ll.github.io/sound/Black_Hole_Sun_Albumcover.jpg');">
+        </button>
+        <p class="title">Black Hole Sun</p>
+        <p class="artist">Soundgarden</p>
+        <p class="tag">(not ai generated)</p>
+      </div>
+
+      <!-- song 3 -->
+      <div class="album">
+        <audio id="lagtrain" crossorigin="anonymous" src="https://cheese9ll.github.io/sound/lagtrain.mp3" preload="auto"></audio>
+        <button
+          onclick="playSong('lagtrain')"
+          style="background-image: url('https://cheese9ll.github.io/sound/lagtrain.jpg');">
+        </button>
+        <p class="title">lagtrain</p>
+        <p class="artist">inabakumori</p>
+        <p class="tag">(not ai generated)</p>
+      </div>
+
+      <!-- song 4 -->
       <div class="album">
         <audio id="SigmasKitchenCrew" crossorigin="anonymous" src="https://cheese9ll.github.io/sound/Sigma'sKitchenCrew.mp3" preload="auto"></audio>
         <button
@@ -189,7 +253,7 @@
         <p class="tag">(ai generated)</p>
       </div>
 
-      <!-- song 2 -->
+      <!-- song 5 -->
       <div class="album">
         <audio id="JACKPOT" crossorigin="anonymous" src="https://cheese9ll.github.io/sound/JACKPOT.mp3" preload="auto"></audio>
         <button
@@ -201,7 +265,7 @@
         <p class="tag">(not ai generated)</p>
       </div>
 
-      <!-- song 3 -->
+      <!-- song 6 -->
       <div class="album">
         <audio id="PirateToken" crossorigin="anonymous" src="https://cheese9ll.github.io/sound/PirateToken.mp3" preload="auto"></audio>
         <button
@@ -652,6 +716,14 @@
         current.currentTime = Math.max(0, Math.min(current.duration, current.currentTime + jump));
       }
     });
+
+    /* mouse wheel scrolls the album row sideways */
+
+    document.querySelector('.albums').addEventListener('wheel', function (e) {
+      if (e.deltaY === 0) return;
+      e.preventDefault();
+      this.scrollLeft += e.deltaY;
+    }, { passive: false });
 
     /* restore last session */
 
